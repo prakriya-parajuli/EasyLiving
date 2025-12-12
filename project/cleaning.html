@@ -100,6 +100,12 @@
       /* Booking Form */
 
       .booking-container {
+        min-height: 100vh;
+        padding: 20px 0;
+        box-sizing: border-box;
+        flex-direction: column;
+        gap: 20px;
+
         position: fixed;
         top: 0;
         left: 0;
@@ -115,6 +121,8 @@
       }
 
       .booking-form {
+        max-height: 90vh;
+        overflow-y: auto;
         background: #fff;
         padding: 18px;
         border-radius: 10px;

@@ -1,52 +1,32 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+$conn = new mysqli("localhost", "root", "", "easy_living", 3306, "/Applications/XAMPP/htdocs/easyliving/signup.php");
+
+if ($conn->connect_error) {
+    die("Database connection failed: " . $conn->connect_error);
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = trim($_POST["name"]);
-    $email = trim($_POST["email"]);
-    $password = trim($_POST["password"]);
+    $full_name = $_POST["name"]; // Match with HTML form field
+    $email = $_POST["email"];
+    $password = password_hash($_POST["password"], PASSWORD_BCRYPT); // Encrypt password
 
-    // Validate input fields
-    if (empty($name) || empty($email) || empty($password)) {
-        die("All fields are required.");
-    }
-
-    // Validate email format
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        die("Invalid email format.");
-    }
-
-    // Hash the password
-    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
-    // Database connection
-    $conn = new mysqli("localhost", "root", "", "easy_living");
-
-    // Check connection
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
-
-    // Check if email already exists
-    $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $stmt->store_result();
-    
-    if ($stmt->num_rows > 0) {
-        die("This email is already registered. Please log in.");
-    }
-    $stmt->close();
-
-    // Insert new user into database
+    // Use prepared statement to prevent SQL injection
     $stmt = $conn->prepare("INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
-    $stmt->bind_param("sss", $name, $email, $hashedPassword);
+    $stmt->bind_param("sss", $full_name, $email, $password);
 
     if ($stmt->execute()) {
-        echo "Signup successful! You can now <a href='login.html'>log in</a>.";
+        // Redirect to login page after successful signup
+        header("Location: login.html");
+        exit();
     } else {
         echo "Error: " . $stmt->error;
     }
 
     $stmt->close();
-    $conn->close();
 }
+
+$conn->close();
 ?>
